@@ -35,12 +35,15 @@ function initAnimElements() {
 
 const odometers = document.querySelectorAll("._number-animation");
 
+// "18,5" → "18.5"
+const getEnd = el => (el.getAttribute("data-end") || "0").trim().replace(",", ".");
+
 const observer = new IntersectionObserver((entries, observer) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             const el = entry.target;
-            const targetValue = parseInt(el.getAttribute("data-end"), 10);
-            el.innerHTML = targetValue;
+            const targetValue = parseFloat(getEnd(el)); // было parseInt
+            el.odometer.update(targetValue);
             observer.unobserve(el);
         }
     });
@@ -49,17 +52,22 @@ const observer = new IntersectionObserver((entries, observer) => {
 });
 
 odometers.forEach(el => {
-    let format = 'd'
+    // сколько знаков после запятой в data-end
+    const decimals = (getEnd(el).split(".")[1] || "").length;
 
-    console.log(el.hasAttribute("data-thousands-separate"))
-    if(el.hasAttribute("data-thousands-separate")) {
-        // format = '( ddd),dd'
+    // целая часть: с пробелом между тысячами или без
+    let format = el.hasAttribute("data-thousands-separate") ? "( ddd)" : "(d)";
+
+    // дробная часть: ",d", ",dd" и т.д.
+    if (decimals) {
+        format += "." + "d".repeat(decimals);
     }
-    new Odometer({
+
+    el.odometer = new Odometer({
         el: el,
         value: 0,
         format,
-        theme: 'default'
+        theme: "default"
     });
 
     observer.observe(el);

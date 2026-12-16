@@ -13,6 +13,15 @@ function Sliders() {
         let fadeEffect = false
         let speed = 300
 
+        const isProjectGallery = slider.parentElement.classList.contains("project-info__images")
+
+        if (isProjectGallery) {
+            autoplay = {
+                delay: 2000,
+                disableOnInteraction: true
+            }
+            speed = 900
+        }
 
         if(autoplay){
             autoplayOptions = {
@@ -29,7 +38,7 @@ function Sliders() {
             speed = 2500
         }
 
-        SlidersArray[index] = new Swiper(`.slider[data-slider-id="${index}"] .swiper-container`, {
+        const swiper = new Swiper(`.slider[data-slider-id="${index}"] .swiper-container`, {
             slidesPerView: "auto",
             spaceBetween: 0,
             watchSlidesProgress: true,
@@ -61,6 +70,12 @@ function Sliders() {
             }
         })
 
+        SlidersArray[index] = swiper
+
+        if (isProjectGallery) {
+            initProjectGalleryAutoplay(slider, swiper)
+        }
+
         if(slider.classList.contains("history-slider")){
             let prev = document.querySelector(".history-slider__btn--prev")
             let next = document.querySelector(".history-slider__btn--next")
@@ -74,6 +89,31 @@ function Sliders() {
         }
     })
 }
+
+function initProjectGalleryAutoplay(slider, swiper) {
+    let userTookControl = false
+
+    // Swiper сам запускает autoplay при инициализации — сразу останавливаем
+    swiper.autoplay.stop()
+
+    // запуск при попадании блока в зону видимости
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (userTookControl) return
+
+            if (entry.isIntersecting) {
+                if (!swiper.autoplay.running) swiper.autoplay.start()
+            } else {
+                if (swiper.autoplay.running) swiper.autoplay.stop()
+            }
+        })
+    }, {
+        threshold: 0.5 // блок виден хотя бы наполовину
+    })
+
+    observer.observe(slider)
+}
+
 
 function gallery() {
     let SlidersArray = []
