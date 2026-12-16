@@ -35,15 +35,28 @@ function initAnimElements() {
 
 const odometers = document.querySelectorAll("._number-animation");
 
-// "18,5" → "18.5"
+// "37,550" → "37.550"
 const getEnd = el => (el.getAttribute("data-end") || "0").trim().replace(",", ".");
+
+// хвост, который Odometer «съест»: "37.550" → "0", "37.00" → ",00", "37.5" → ""
+const getTail = endStr => {
+    const decimals = (endStr.split(".")[1] || "").length;
+    if (!decimals) return "";
+    const shown = (String(parseFloat(endStr)).split(".")[1] || "").length;
+    const missing = decimals - shown;
+    if (!missing) return "";
+    return (shown ? "" : ",") + "0".repeat(missing);
+};
 
 const observer = new IntersectionObserver((entries, observer) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             const el = entry.target;
-            const targetValue = parseFloat(getEnd(el)); // было parseInt
-            el.odometer.update(targetValue);
+            const endStr = getEnd(el);
+
+            el.style.setProperty("--odometer-tail", `"${getTail(endStr)}"`);
+            el.odometer.update(parseFloat(endStr));
+
             observer.unobserve(el);
         }
     });
@@ -52,13 +65,9 @@ const observer = new IntersectionObserver((entries, observer) => {
 });
 
 odometers.forEach(el => {
-    // сколько знаков после запятой в data-end
     const decimals = (getEnd(el).split(".")[1] || "").length;
 
-    // целая часть: с пробелом между тысячами или без
     let format = el.hasAttribute("data-thousands-separate") ? "( ddd)" : "(d)";
-
-    // дробная часть: ",d", ",dd" и т.д.
     if (decimals) {
         format += "." + "d".repeat(decimals);
     }
@@ -72,4 +81,3 @@ odometers.forEach(el => {
 
     observer.observe(el);
 });
-

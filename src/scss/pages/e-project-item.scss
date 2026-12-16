@@ -48,7 +48,7 @@
   }
   &__item{
     &-num{
-      font-size: 2.875em;
+      font-size: 2.375em;
       line-height: 71% !important;
       margin-bottom: .25em;
       margin-left: -.125em;
@@ -104,6 +104,17 @@
   font-family: inherit !important;
   .odometer-formatting-mark{
     //display: none;
+  }
+  .odometer-inside::after {
+    content: var(--odometer-tail, "");
+    display: inline-block;
+    vertical-align: middle;
+    position: relative;
+    margin-left: -.06875em;
+    margin-top: -.0625em;
+  }
+  .odometer-inside {
+    white-space: nowrap;
   }
 }
 
